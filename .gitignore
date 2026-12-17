@@ -1,0 +1,25 @@
+# Build output
+target/
+build/
+out/
+
+# IDE
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+*.iml
+*.ipr
+*.iws
+
+# Maven wrapper (not using wrapper, so exclude defaults)
+!.mvn/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Spring Boot
+*.log
+spring-shell.log
