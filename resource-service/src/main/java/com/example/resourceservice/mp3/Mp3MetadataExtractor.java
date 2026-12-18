@@ -28,6 +28,11 @@ public class Mp3MetadataExtractor {
             throw new InvalidMp3Exception("Failed to parse MP3 file: " + e.getMessage());
         }
 
+        String detectedType = metadata.get(Metadata.CONTENT_TYPE);
+        if (detectedType == null || !detectedType.startsWith("audio/mpeg")) {
+            throw new InvalidMp3Exception("File content is not a valid MP3");
+        }
+
         String name = metadata.get(TikaCoreProperties.TITLE);
         String artist = metadata.get("xmpDM:artist");
         String album = metadata.get(XMPDM.ALBUM);
