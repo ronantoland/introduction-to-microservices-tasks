@@ -3,6 +3,6 @@ package com.example.songservice.exception;
 public class SongNotFoundException extends RuntimeException {
 
     public SongNotFoundException(Long id) {
-        super("Song with ID=" + id + " not found");
+        super("Song metadata for ID=" + id + " not found");
     }
 }

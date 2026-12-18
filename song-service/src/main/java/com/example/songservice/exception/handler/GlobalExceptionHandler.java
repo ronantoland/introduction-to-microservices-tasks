@@ -46,16 +46,17 @@ public class GlobalExceptionHandler {
                 ));
 
         Map<String, Object> body = new LinkedHashMap<>();
+        body.put("errorCode", "400");
         body.put("errorMessage", "Validation error");
         body.put("details", details);
-        body.put("errorCode", "400");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<Map<String, String>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        String value = ex.getValue() != null ? ex.getValue().toString() : "null";
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(errorBody("Invalid value for parameter '" + ex.getName() + "': must be a positive integer", "400"));
+                .body(errorBody("Invalid value '" + value + "' for ID. Must be a positive integer", "400"));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
@@ -72,8 +73,8 @@ public class GlobalExceptionHandler {
 
     private Map<String, String> errorBody(String message, String code) {
         Map<String, String> body = new LinkedHashMap<>();
-        body.put("errorMessage", message);
         body.put("errorCode", code);
+        body.put("errorMessage", message);
         return body;
     }
 }

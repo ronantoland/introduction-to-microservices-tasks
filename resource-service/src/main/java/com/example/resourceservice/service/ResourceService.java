@@ -64,7 +64,7 @@ public class ResourceService {
             throw new InvalidIdException("Id parameter must not be empty");
         }
         if (csvIds.length() > CSV_MAX_LENGTH) {
-            throw new InvalidIdException("CSV id string must not exceed " + CSV_MAX_LENGTH + " characters");
+            throw new InvalidIdException("CSV string is too long: received " + csvIds.length() + " characters, maximum allowed is " + CSV_MAX_LENGTH);
         }
 
         List<Long> ids = parseCsvIds(csvIds);
@@ -88,15 +88,22 @@ public class ResourceService {
             return Arrays.stream(csvIds.split(","))
                     .map(String::trim)
                     .map(s -> {
-                        long val = Long.parseLong(s);
+                        long val;
+                        try {
+                            val = Long.parseLong(s);
+                        } catch (NumberFormatException e) {
+                            throw new InvalidIdException("Invalid ID format: '" + s + "'. Only positive integers are allowed");
+                        }
                         if (val <= 0) {
-                            throw new InvalidIdException("Each id must be a positive integer, got: " + s);
+                            throw new InvalidIdException("Invalid value '" + s + "' for ID. Must be a positive integer");
                         }
                         return val;
                     })
                     .toList();
-        } catch (NumberFormatException e) {
-            throw new InvalidIdException("Id values must be integers, got invalid value in: " + csvIds);
+        } catch (InvalidIdException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new InvalidIdException("Invalid ID format in CSV: " + csvIds);
         }
     }
 }
