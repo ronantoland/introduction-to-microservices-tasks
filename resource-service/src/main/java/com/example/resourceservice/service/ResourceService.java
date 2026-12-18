@@ -1,5 +1,6 @@
 package com.example.resourceservice.service;
 
+import com.example.resourceservice.client.SongServiceClient;
 import com.example.resourceservice.dto.SongDto;
 import com.example.resourceservice.entity.Resource;
 import com.example.resourceservice.exception.InvalidIdException;
@@ -22,10 +23,14 @@ public class ResourceService {
 
     private final ResourceRepository resourceRepository;
     private final Mp3MetadataExtractor mp3MetadataExtractor;
+    private final SongServiceClient songServiceClient;
 
-    public ResourceService(ResourceRepository resourceRepository, Mp3MetadataExtractor mp3MetadataExtractor) {
+    public ResourceService(ResourceRepository resourceRepository,
+                           Mp3MetadataExtractor mp3MetadataExtractor,
+                           SongServiceClient songServiceClient) {
         this.resourceRepository = resourceRepository;
         this.mp3MetadataExtractor = mp3MetadataExtractor;
+        this.songServiceClient = songServiceClient;
     }
 
     @Transactional
@@ -37,7 +42,10 @@ public class ResourceService {
         Resource resource = new Resource(data);
         Long id = resourceRepository.save(resource).getId();
 
-        return mp3MetadataExtractor.extract(data, id);
+        SongDto songDto = mp3MetadataExtractor.extract(data, id);
+        songServiceClient.createMetadata(songDto);
+
+        return songDto;
     }
 
     @Transactional(readOnly = true)
@@ -67,6 +75,11 @@ public class ResourceService {
                 deleted.add(id);
             }
         }
+
+        if (!deleted.isEmpty()) {
+            songServiceClient.deleteMetadata(deleted);
+        }
+
         return deleted;
     }
 
