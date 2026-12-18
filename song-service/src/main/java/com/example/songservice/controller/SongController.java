@@ -4,6 +4,7 @@ import com.example.songservice.dto.SongDto;
 import com.example.songservice.dto.SongResponseDto;
 import com.example.songservice.service.SongService;
 import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/songs")
+@RequestMapping(value = "/songs", produces = MediaType.APPLICATION_JSON_VALUE)
 public class SongController {
 
     private final SongService songService;
@@ -27,7 +28,7 @@ public class SongController {
         this.songService = songService;
     }
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<String, Long>> create(@Valid @RequestBody SongDto dto) {
         Long id = songService.create(dto);
         return ResponseEntity.ok(Map.of("id", id));
