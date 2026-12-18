@@ -1,8 +1,11 @@
 package com.example.resourceservice.service;
 
+import com.example.resourceservice.dto.SongDto;
 import com.example.resourceservice.entity.Resource;
 import com.example.resourceservice.exception.InvalidIdException;
+import com.example.resourceservice.exception.InvalidMp3Exception;
 import com.example.resourceservice.exception.ResourceNotFoundException;
+import com.example.resourceservice.mp3.Mp3MetadataExtractor;
 import com.example.resourceservice.repository.ResourceRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,17 +18,26 @@ import java.util.List;
 public class ResourceService {
 
     private static final int CSV_MAX_LENGTH = 200;
+    private static final String AUDIO_MPEG = "audio/mpeg";
 
     private final ResourceRepository resourceRepository;
+    private final Mp3MetadataExtractor mp3MetadataExtractor;
 
-    public ResourceService(ResourceRepository resourceRepository) {
+    public ResourceService(ResourceRepository resourceRepository, Mp3MetadataExtractor mp3MetadataExtractor) {
         this.resourceRepository = resourceRepository;
+        this.mp3MetadataExtractor = mp3MetadataExtractor;
     }
 
     @Transactional
-    public Long save(byte[] data) {
+    public SongDto save(byte[] data, String contentType) {
+        if (contentType == null || !contentType.startsWith(AUDIO_MPEG)) {
+            throw new InvalidMp3Exception("Invalid file format: " + contentType + ". Only MP3 files are allowed");
+        }
+
         Resource resource = new Resource(data);
-        return resourceRepository.save(resource).getId();
+        Long id = resourceRepository.save(resource).getId();
+
+        return mp3MetadataExtractor.extract(data, id);
     }
 
     @Transactional(readOnly = true)
