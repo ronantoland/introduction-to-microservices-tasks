@@ -44,7 +44,7 @@ public class SongService {
     @Transactional(readOnly = true)
     public SongResponseDto getById(Long id) {
         if (id == null || id <= 0) {
-            throw new InvalidIdException("Id must be a positive integer");
+            throw new InvalidIdException("Invalid value '" + id + "' for ID. Must be a positive integer");
         }
         Song song = songRepository.findById(id)
                 .orElseThrow(() -> new SongNotFoundException(id));
