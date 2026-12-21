@@ -7,6 +7,7 @@ import org.apache.tika.metadata.Metadata;
 import org.apache.tika.metadata.TikaCoreProperties;
 import org.apache.tika.metadata.XMPDM;
 import org.apache.tika.parser.AutoDetectParser;
+import org.apache.tika.parser.ParseContext;
 import org.apache.tika.sax.BodyContentHandler;
 import org.springframework.stereotype.Component;
 import org.xml.sax.SAXException;
@@ -19,17 +20,21 @@ public class Mp3MetadataExtractor {
 
     public SongDto extract(byte[] data, Long resourceId) {
         Metadata metadata = new Metadata();
-        BodyContentHandler handler = new BodyContentHandler();
+        // Set the content type hint before parsing so Tika uses the correct parser
+        metadata.set(Metadata.CONTENT_TYPE, "audio/mpeg");
+
+        BodyContentHandler handler = new BodyContentHandler(-1);
         AutoDetectParser parser = new AutoDetectParser();
+        ParseContext context = new ParseContext();
 
         try (ByteArrayInputStream stream = new ByteArrayInputStream(data)) {
-            parser.parse(stream, handler, metadata);
+            parser.parse(stream, handler, metadata, context);
         } catch (IOException | SAXException | TikaException e) {
             throw new InvalidMp3Exception("Failed to parse MP3 file: " + e.getMessage());
         }
 
         String detectedType = metadata.get(Metadata.CONTENT_TYPE);
-        if (detectedType == null || !detectedType.startsWith("audio/mpeg")) {
+        if (detectedType == null || (!detectedType.startsWith("audio/mpeg") && !detectedType.startsWith("audio/mp3"))) {
             throw new InvalidMp3Exception("File content is not a valid MP3");
         }
 
