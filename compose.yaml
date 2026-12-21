@@ -3,7 +3,7 @@ services:
     image: postgres:16-alpine
     container_name: resource-db
     environment:
-      POSTGRES_DB: resourcedb
+      POSTGRES_DB: resource-db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
@@ -18,7 +18,7 @@ services:
     image: postgres:16-alpine
     container_name: song-db
     environment:
-      POSTGRES_DB: songdb
+      POSTGRES_DB: song-db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
