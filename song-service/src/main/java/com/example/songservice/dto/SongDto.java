@@ -12,15 +12,15 @@ public class SongDto {
     @Positive(message = "Id must be a positive integer")
     private Long id;
 
-    @NotBlank(message = "Name is required")
+    @NotBlank(message = "Song name is required")
     @Size(min = 1, max = 100, message = "Name must be between 1 and 100 characters")
     private String name;
 
-    @NotBlank(message = "Artist is required")
+    @NotBlank(message = "Artist name is required")
     @Size(min = 1, max = 100, message = "Artist must be between 1 and 100 characters")
     private String artist;
 
-    @NotBlank(message = "Album is required")
+    @NotBlank(message = "Album name is required")
     @Size(min = 1, max = 100, message = "Album must be between 1 and 100 characters")
     private String album;
 
