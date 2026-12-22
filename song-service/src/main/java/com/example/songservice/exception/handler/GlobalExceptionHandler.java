@@ -6,6 +6,7 @@ import com.example.songservice.exception.SongNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -63,6 +64,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleUnreadableMessage(HttpMessageNotReadableException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(errorBody("Request body is missing or cannot be parsed", "400"));
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<Map<String, String>> handleUnsupportedMediaType(HttpMediaTypeNotSupportedException ex) {
+        String contentType = ex.getContentType() != null ? ex.getContentType().toString() : "none";
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(errorBody("Unsupported Content-Type: " + contentType + ". Only application/json is allowed", "400"));
     }
 
     @ExceptionHandler(Exception.class)

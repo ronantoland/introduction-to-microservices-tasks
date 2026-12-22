@@ -3,6 +3,7 @@ package com.example.resourceservice.exception.handler;
 import com.example.resourceservice.exception.InvalidIdException;
 import com.example.resourceservice.exception.InvalidMp3Exception;
 import com.example.resourceservice.exception.ResourceNotFoundException;
+import com.example.resourceservice.exception.SongServiceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -45,6 +46,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleUnreadable(HttpMessageNotReadableException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(errorBody("Request body is missing or cannot be parsed", "400"));
+    }
+
+    @ExceptionHandler(SongServiceException.class)
+    public ResponseEntity<Map<String, String>> handleSongService(SongServiceException ex) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(errorBody(ex.getMessage(), "500"));
     }
 
     @ExceptionHandler(Exception.class)

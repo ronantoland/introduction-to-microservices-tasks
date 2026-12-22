@@ -9,6 +9,8 @@ import org.apache.tika.metadata.XMPDM;
 import org.apache.tika.parser.AutoDetectParser;
 import org.apache.tika.parser.ParseContext;
 import org.apache.tika.sax.BodyContentHandler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.xml.sax.SAXException;
 
@@ -18,10 +20,11 @@ import java.io.IOException;
 @Component
 public class Mp3MetadataExtractor {
 
+    private static final Logger log = LoggerFactory.getLogger(Mp3MetadataExtractor.class);
+    private static final String INVALID_MP3_MESSAGE = "File content is not a valid MP3";
+
     public SongDto extract(byte[] data, Long resourceId) {
         Metadata metadata = new Metadata();
-        // Set the content type hint before parsing so Tika uses the correct parser
-        metadata.set(Metadata.CONTENT_TYPE, "audio/mpeg");
 
         BodyContentHandler handler = new BodyContentHandler(-1);
         AutoDetectParser parser = new AutoDetectParser();
@@ -30,12 +33,13 @@ public class Mp3MetadataExtractor {
         try (ByteArrayInputStream stream = new ByteArrayInputStream(data)) {
             parser.parse(stream, handler, metadata, context);
         } catch (IOException | SAXException | TikaException e) {
-            throw new InvalidMp3Exception("Failed to parse MP3 file: " + e.getMessage());
+            log.warn("Failed to parse uploaded file as MP3", e);
+            throw new InvalidMp3Exception(INVALID_MP3_MESSAGE);
         }
 
         String detectedType = metadata.get(Metadata.CONTENT_TYPE);
         if (detectedType == null || (!detectedType.startsWith("audio/mpeg") && !detectedType.startsWith("audio/mp3"))) {
-            throw new InvalidMp3Exception("File content is not a valid MP3");
+            throw new InvalidMp3Exception(INVALID_MP3_MESSAGE);
         }
 
         String name = metadata.get(TikaCoreProperties.TITLE);
@@ -44,28 +48,20 @@ public class Mp3MetadataExtractor {
         String durationRaw = metadata.get(XMPDM.DURATION);
         String year = metadata.get(XMPDM.RELEASE_DATE);
 
-        if (name == null) name = "";
-        if (artist == null) artist = "";
-        if (album == null) album = "";
-        if (year == null) year = "";
-
         String duration = formatDuration(durationRaw);
 
         return new SongDto(resourceId, name, artist, album, duration, year);
     }
 
     private String formatDuration(String durationRaw) {
-        if (durationRaw == null || durationRaw.isBlank()) {
-            return "00:00";
+        if (durationRaw == null) {
+            return null;
         }
         try {
-            double seconds = Double.parseDouble(durationRaw);
-            long totalSeconds = Math.round(seconds);
-            long minutes = totalSeconds / 60;
-            long secs = totalSeconds % 60;
-            return String.format("%02d:%02d", minutes, secs);
+            long totalSeconds = Math.round(Double.parseDouble(durationRaw));
+            return String.format("%02d:%02d", totalSeconds / 60, totalSeconds % 60);
         } catch (NumberFormatException e) {
-            return "00:00";
+            return durationRaw;
         }
     }
 }
